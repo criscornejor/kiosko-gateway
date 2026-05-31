@@ -1,0 +1,36 @@
+server:
+  port: 8080 # El Gateway será el punto de entrada principal
+
+spring:
+  application:
+    name: ms_gateway
+  cloud:
+    gateway:
+      routes:
+        # ---- RUTAS PÚBLICAS (Sin Filtro JWT) ----
+        - id: auth-route
+          uri: http://localhost:8090  # Cambia esto por el puerto real de ms_auth
+          predicates:
+            - Path=/api/auth/**
+            
+        # ---- RUTAS PRIVADAS (Con Filtro JWT) ----
+        - id: inventario-route
+          uri: http://localhost:8081  # Cambia por el puerto real de ms_inventario
+          predicates:
+            - Path=/v1/kiosko/inventario/**
+          filters:
+            - JwtAuthenticationFilter
+
+        - id: notificaciones-route
+          uri: http://localhost:8082  # Cambia por el puerto real de ms_notificaciones
+          predicates:
+            - Path=/api/notificaciones/**
+          filters:
+            - JwtAuthenticationFilter
+
+        - id: reportes-route
+          uri: http://localhost:8083  # Cambia por el puerto real de ms_reportes
+          predicates:
+            - Path=/v1/kiosko/reportes/**
+          filters:
+            - JwtAuthenticationFilter
