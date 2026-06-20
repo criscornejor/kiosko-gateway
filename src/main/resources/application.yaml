@@ -1,5 +1,5 @@
 server:
-  port: 8080 # El Gateway será el punto de entrada principal
+  port: 8092 # El Gateway será el punto de entrada principal
 
 spring:
   application:
@@ -9,7 +9,7 @@ spring:
       routes:
         # ---- RUTAS PÚBLICAS (Sin Filtro JWT) ----
         - id: auth-route
-          uri: http://localhost:8090
+          uri: http://localhost:8091
           predicates:
             - Path=/api/auth/**
             
@@ -22,70 +22,63 @@ spring:
             - JwtAuthenticationFilter
 
         - id: notificaciones-route
-          uri: http://localhost:8082
+          uri: http://localhost:8089
           predicates:
             - Path=/api/notificaciones/**
           filters:
             - JwtAuthenticationFilter
 
         - id: reportes-route
-          uri: http://localhost:8083
+          uri: http://localhost:8088
           predicates:
             - Path=/v1/kiosko/reportes/**
           filters:
             - JwtAuthenticationFilter
 
         - id: auditoria-route
-          uri: http://localhost:8084
+          uri: http://localhost:8090
           predicates:
             - Path=/api/auditoria/**
           filters:
             - JwtAuthenticationFilter
 
         - id: clientes-route
-          uri: http://localhost:8085
+          uri: http://localhost:8084
           predicates:
             - Path=/api/clientes/**
           filters:
             - JwtAuthenticationFilter
 
-        - id: listos-zp-route
-          uri: http://localhost:8086
-          predicates:
-            - Path=/api/listos_zp/**
-          filters:
-            - JwtAuthenticationFilter
-
         - id: pagos-route
-          uri: http://localhost:8087
+          uri: http://localhost:8086
           predicates:
             - Path=/api/pagos/**
           filters:
             - JwtAuthenticationFilter
 
         - id: promociones-route
-          uri: http://localhost:8088
+          uri: http://localhost:8087
           predicates:
             - Path=/api/promociones/**
           filters:
             - JwtAuthenticationFilter
 
         - id: proveedores-route
-          uri: http://localhost:8089
+          uri: http://localhost:8085
           predicates:
             - Path=/api/proveedores/**
           filters:
             - JwtAuthenticationFilter
 
         - id: usuarios-route
-          uri: http://localhost:8091
+          uri: http://localhost:8083
           predicates:
             - Path=/api/usuarios/**
           filters:
             - JwtAuthenticationFilter
 
         - id: ventas-route
-          uri: http://localhost:8092
+          uri: http://localhost:8082
           predicates:
             - Path=/api/ventas/**
           filters:
