@@ -1,13 +1,18 @@
 package cl.kiosko.ms_gateway.security;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.cloud.gateway.filter.GatewayFilter;
 import org.springframework.cloud.gateway.filter.factory.AbstractGatewayFilterFactory;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
 
 @Component
 public class JwtAuthenticationFilter extends AbstractGatewayFilterFactory<JwtAuthenticationFilter.Config> {
+
+    private static final Logger log = LoggerFactory.getLogger(JwtAuthenticationFilter.class);
 
     private final JwtUtil jwtUtil;
 
@@ -19,36 +24,25 @@ public class JwtAuthenticationFilter extends AbstractGatewayFilterFactory<JwtAut
     @Override
     public GatewayFilter apply(Config config) {
         return (exchange, chain) -> {
-            // Verificar si el header Authorization existe
-            if (exchange.getRequest().getHeaders().getFirst(HttpHeaders.AUTHORIZATION) == null) {
+            String authHeader = exchange.getRequest().getHeaders().getFirst(HttpHeaders.AUTHORIZATION);
+            if (!StringUtils.hasText(authHeader) || !authHeader.startsWith("Bearer ")) {
                 exchange.getResponse().setStatusCode(HttpStatus.UNAUTHORIZED);
                 return exchange.getResponse().setComplete();
             }
 
-            // Obtener el header y extraer el token
-            String authHeader = exchange.getRequest().getHeaders().get(HttpHeaders.AUTHORIZATION).get(0);
-            if (authHeader != null && authHeader.startsWith("Bearer ")) {
-                authHeader = authHeader.substring(7); // Remover prefijo "Bearer "
-            } else {
-                exchange.getResponse().setStatusCode(HttpStatus.UNAUTHORIZED);
-                return exchange.getResponse().setComplete();
-            }
-
+            String token = authHeader.substring(7);
             try {
-                // Validar token. Si expiró o la firma está mal, lanzará excepción.
-                jwtUtil.validateToken(authHeader);
+                jwtUtil.validateToken(token);
             } catch (Exception e) {
-                System.out.println("⚠️ Token inválido o expirado: " + e.getMessage());
+                log.warn("Token invalido o expirado: {}", e.getMessage());
                 exchange.getResponse().setStatusCode(HttpStatus.UNAUTHORIZED);
                 return exchange.getResponse().setComplete();
             }
 
-            // Si llegamos hasta aquí, el token es válido y pasamos al siguiente eslabón (el microservicio destino)
             return chain.filter(exchange);
         };
     }
 
     public static class Config {
-        // Clase para poner parámetros de configuración del filtro desde el application.yaml si se requiere a futuro.
     }
 }

@@ -1,85 +1,140 @@
-server:
-  port: 8092 # El Gateway será el punto de entrada principal
+﻿server:
+  port: 8092 # El Gateway serÃ¡ el punto de entrada principal
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always
+      probes:
+        enabled: true
+      group:
+        readiness:
+          include: readinessState,downstreamServices
+
+app:
+  security:
+    jwt:
+      secret: ${JWT_SECRET:ESTA_ES_UNA_CLAVE_SECRETA_MUY_LARGA_Y_SEGURA_123456_KIOSKO}
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    urls:
+      - name: Gateway
+        url: /v3/api-docs
+      - name: Inventario
+        url: /inventario/v3/api-docs
+      - name: Reportes
+        url: /reportes/v3/api-docs
+      - name: Notificaciones
+        url: /notificaciones/v3/api-docs
 
 spring:
   application:
     name: ms_gateway
   cloud:
     gateway:
-      routes:
-        # ---- RUTAS PÚBLICAS (Sin Filtro JWT) ----
-        - id: auth-route
-          uri: http://localhost:8091
-          predicates:
-            - Path=/api/auth/**
-            
-        # ---- RUTAS PRIVADAS (Con Filtro JWT) ----
-        - id: inventario-route
-          uri: http://localhost:8081
-          predicates:
-            - Path=/v1/kiosko/inventario/**
-          filters:
-            - JwtAuthenticationFilter
+      server:
+        webflux:
+          routes:
+          # ---- RUTAS PÃšBLICAS (Sin Filtro JWT) ----
+          - id: auth-route
+            uri: http://localhost:8091
+            predicates:
+              - Path=/api/auth/**
 
-        - id: notificaciones-route
-          uri: http://localhost:8089
-          predicates:
-            - Path=/api/notificaciones/**
-          filters:
-            - JwtAuthenticationFilter
+          - id: inventario-docs-route
+            uri: http://localhost:8081
+            predicates:
+              - Path=/inventario/v3/api-docs/**
+            filters:
+              - RewritePath=/inventario/(?<segment>.*), /$\{segment}
 
-        - id: reportes-route
-          uri: http://localhost:8088
-          predicates:
-            - Path=/v1/kiosko/reportes/**
-          filters:
-            - JwtAuthenticationFilter
+          - id: reportes-docs-route
+            uri: http://localhost:8088
+            predicates:
+              - Path=/reportes/v3/api-docs/**
+            filters:
+              - RewritePath=/reportes/(?<segment>.*), /$\{segment}
 
-        - id: auditoria-route
-          uri: http://localhost:8090
-          predicates:
-            - Path=/api/auditoria/**
-          filters:
-            - JwtAuthenticationFilter
+          - id: notificaciones-docs-route
+            uri: http://localhost:8089
+            predicates:
+              - Path=/notificaciones/v3/api-docs/**
+            filters:
+              - RewritePath=/notificaciones/(?<segment>.*), /$\{segment}
+              
+          # ---- RUTAS PRIVADAS (Con Filtro JWT) ----
+          - id: inventario-route
+            uri: http://localhost:8081
+            predicates:
+              - Path=/v1/kiosko/inventario/**
+            filters:
+              - JwtAuthenticationFilter
 
-        - id: clientes-route
-          uri: http://localhost:8084
-          predicates:
-            - Path=/api/clientes/**
-          filters:
-            - JwtAuthenticationFilter
+          - id: notificaciones-route
+            uri: http://localhost:8089
+            predicates:
+              - Path=/api/notificaciones/**
+            filters:
+              - JwtAuthenticationFilter
 
-        - id: pagos-route
-          uri: http://localhost:8086
-          predicates:
-            - Path=/api/pagos/**
-          filters:
-            - JwtAuthenticationFilter
+          - id: reportes-route
+            uri: http://localhost:8088
+            predicates:
+              - Path=/v1/kiosko/reportes/**
+            filters:
+              - JwtAuthenticationFilter
 
-        - id: promociones-route
-          uri: http://localhost:8087
-          predicates:
-            - Path=/api/promociones/**
-          filters:
-            - JwtAuthenticationFilter
+          - id: auditoria-route
+            uri: http://localhost:8090
+            predicates:
+              - Path=/api/auditoria/**
+            filters:
+              - JwtAuthenticationFilter
 
-        - id: proveedores-route
-          uri: http://localhost:8085
-          predicates:
-            - Path=/api/proveedores/**
-          filters:
-            - JwtAuthenticationFilter
+          - id: clientes-route
+            uri: http://localhost:8084
+            predicates:
+              - Path=/api/clientes/**
+            filters:
+              - JwtAuthenticationFilter
 
-        - id: usuarios-route
-          uri: http://localhost:8083
-          predicates:
-            - Path=/api/usuarios/**
-          filters:
-            - JwtAuthenticationFilter
+          - id: pagos-route
+            uri: http://localhost:8086
+            predicates:
+              - Path=/api/pagos/**
+            filters:
+              - JwtAuthenticationFilter
 
-        - id: ventas-route
-          uri: http://localhost:8082
-          predicates:
-            - Path=/api/ventas/**
-          filters:
-            - JwtAuthenticationFilter
+          - id: promociones-route
+            uri: http://localhost:8087
+            predicates:
+              - Path=/api/promociones/**
+            filters:
+              - JwtAuthenticationFilter
+
+          - id: proveedores-route
+            uri: http://localhost:8085
+            predicates:
+              - Path=/api/proveedores/**
+            filters:
+              - JwtAuthenticationFilter
+
+          - id: usuarios-route
+            uri: http://localhost:8083
+            predicates:
+              - Path=/api/usuarios/**
+            filters:
+              - JwtAuthenticationFilter
+
+          - id: ventas-route
+            uri: http://localhost:8082
+            predicates:
+              - Path=/api/ventas/**
+            filters:
+              - JwtAuthenticationFilter
